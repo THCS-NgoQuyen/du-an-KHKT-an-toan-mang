@@ -340,7 +340,7 @@
         .likert-cell-btn.btn-4.selected { background: var(--score-4); border-color: #a7f3d0; box-shadow: 0 0 14px rgba(16, 185, 129, 0.6); }
         .likert-cell-btn.btn-5.selected { background: var(--score-5); border-color: #a5f3fc; box-shadow: 0 0 14px rgba(6, 182, 212, 0.6); }
 
-        /* KHẢO SÁT ĐỢT 2 (OPEN ON 15/11) CARD & COUNTDOWN */
+        /* KHẢO SÁT ĐỢT 2 BANNER CARD */
         .phase2-container {
             background: linear-gradient(135deg, rgba(24, 18, 50, 0.95), rgba(10, 15, 35, 0.95));
             border: 2px solid rgba(245, 158, 11, 0.45);
@@ -490,13 +490,13 @@
 <section class="section" style="padding-top:35px;padding-bottom:120px;">
     <div style="max-width:1100px;margin:0 auto;">
         
-        <!-- 4 TABS: KHẢO SÁT ĐỢT 1 — KHẢO SÁT ĐỢT 2 (15/11) — BÁO CÁO THỰC TRẠNG (CŨ) — CƠ SỞ DỮ LIỆU -->
+        <!-- 4 TABS: KHẢO SÁT ĐỢT 1 — KHẢO SÁT ĐỢT 2 (ĐANG MỞ) — BÁO CÁO THỰC TRẠNG — CƠ SỞ DỮ LIỆU -->
         <div class="mode-tabs reveal">
-            <button class="mode-tab active" id="tab-btn-survey1" onclick="switchMode('survey1')">
-                <i class="fas fa-file-pen"></i> 1. Khảo Sát Đợt 1 (Đang mở)
+            <button class="mode-tab" id="tab-btn-survey1" onclick="switchMode('survey1')">
+                <i class="fas fa-file-pen"></i> 1. Khảo Sát Đợt 1
             </button>
-            <button class="mode-tab" id="tab-btn-survey2" onclick="switchMode('survey2')">
-                <i class="fas fa-calendar-check"></i> 2. Khảo Sát Đợt 2 <span class="badge-new">15/11</span>
+            <button class="mode-tab active" id="tab-btn-survey2" onclick="switchMode('survey2')">
+                <i class="fas fa-rocket"></i> 2. Khảo Sát Đợt 2 <span class="badge-new" style="background:linear-gradient(135deg,#10b981,#059669);">ĐANG MỞ</span>
             </button>
             <button class="mode-tab" id="tab-btn-dashboard" onclick="switchMode('dashboard')">
                 <i class="fas fa-chart-pie"></i> 3. Báo Cáo Thực Trạng (Live)
@@ -507,14 +507,27 @@
         </div>
 
         <!-- ============================================== -->
-        <!-- CHẾ ĐỘ 1: PHIẾU KHẢO SÁT ĐỢT 1 (ĐANG MỞ) -->
+        <!-- PHIẾU KHẢO SÁT TƯƠNG TÁC (HỖ TRỢ ĐỢT 1 & ĐỢT 2) -->
         <!-- ============================================== -->
         <div class="dash-section active" id="survey1-mode-section">
+
+            <!-- BANNER THÔNG BÁO MỞ KHẢO SÁT ĐỢT 2 (HIỂN THỊ KHI Ở TAB ĐỢT 2) -->
+            <div id="phase2-open-banner" class="phase2-container reveal" style="border-color:rgba(16,185,129,0.55);box-shadow:0 15px 45px rgba(0,0,0,0.6),0 0 28px rgba(16,185,129,0.18);padding:26px 24px;margin-bottom:24px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.2);border:1.5px solid rgba(16,185,129,0.55);padding:6px 18px;border-radius:30px;color:#6ee7b7;font-weight:800;font-size:0.85rem;margin-bottom:12px;">
+                    <i class="fas fa-circle-check"></i> CHÍNH THỨC MỞ KHẢO SÁT ĐỢT 2
+                </div>
+                <h2 style="font-family:'Orbitron',sans-serif;font-size:1.75rem;color:#fff;margin:0 0 8px 0;">
+                    KHẢO SÁT ĐỢT 2: <span style="background:linear-gradient(135deg,#34d399,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ĐÁNH GIÁ SAU THỰC NGHIỆM</span>
+                </h2>
+                <p style="color:#cbd5e1;max-width:780px;margin:0 auto;font-size:0.95rem;line-height:1.6;">
+                    Khảo sát Đợt 2 đã chính thức mở! Các em hãy đăng nhập Họ tên &amp; Lớp và hoàn thành <strong>bộ 32 câu hỏi đối chứng</strong> bên dưới để đánh giá mức độ nâng cao nhận thức và kỹ năng an toàn không gian mạng sau quá trình học tập &amp; trải nghiệm.
+                </p>
+            </div>
             
             <!-- GATEKEEPER BANNER (IF NOT LOGGED IN) -->
             <div id="survey-gatekeeper" style="background:linear-gradient(135deg,rgba(30,27,75,.95),rgba(20,15,38,.95));border:2px dashed rgba(139,92,246,.5);border-radius:24px;padding:38px 25px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.6);margin-bottom:30px;">
                 <div style="font-size:3rem;margin-bottom:12px;">🔒</div>
-                <h3 style="font-family:'Orbitron',sans-serif;font-size:1.35rem;color:#fde68a;margin-bottom:8px;">BẮT BUỘC ĐĂNG NHẬP ĐỂ LÀM KHẢO SÁT</h3>
+                <h3 style="font-family:'Orbitron',sans-serif;font-size:1.35rem;color:#fde68a;margin-bottom:8px;">BẮT BUỘC ĐĂNG NHẬP ĐỂ LÀM KHẢO SÁT <span id="gatekeeper-phase-title">ĐỢT 2</span></h3>
                 <p style="color:var(--muted);max-width:580px;margin:0 auto 22px auto;font-size:0.95rem;line-height:1.6;">
                     Để đảm bảo dữ liệu là người thật 100%, em vui lòng cung cấp <strong style="color:#fff;">Họ tên và Lớp học (ví dụ: Nguyễn Văn An - 9A5)</strong> trước khi làm khảo sát. Kết quả sẽ được lưu trữ an toàn vào cơ sở dữ liệu.
                 </p>
@@ -531,7 +544,7 @@
                     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
                         <span class="student-avatar-badge">🎓</span>
                         <div>
-                            <div style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Học sinh làm khảo sát: ĐỢT 1</div>
+                            <div id="survey-phase-label" style="font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Học sinh làm khảo sát: ĐỢT 2</div>
                             <div style="font-size:1.15rem;font-weight:900;color:#fff;">
                                 <span id="survey-student-name">...</span> 
                                 <span id="survey-student-class" class="class-pill">LỚP ...</span>
@@ -539,8 +552,8 @@
                         </div>
                     </div>
                     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                        <span class="anon-badge" style="margin-bottom:0;padding:6px 14px;font-size:0.8rem;">
-                            <i class="fas fa-shield-halved"></i> Đợt 1: Trước Thực Nghiệm
+                        <span id="survey-phase-badge" class="anon-badge" style="margin-bottom:0;padding:6px 14px;font-size:0.8rem;background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.5);color:#6ee7b7;">
+                            <i class="fas fa-rocket"></i> Đợt 2: Sau Thực Nghiệm (Đang mở)
                         </span>
                         <button onclick="openStudentModal()" class="btn-outline" style="padding:6px 14px;border-radius:20px;font-size:0.82rem;">
                             <i class="fas fa-user-edit"></i> Đổi thông tin
@@ -552,12 +565,12 @@
                 </div>
 
                 <!-- SURVEY FORM -->
-                <form id="likertSurveyForm" onsubmit="submitLikertSurvey(event, 1)">
+                <form id="likertSurveyForm" onsubmit="submitLikertSurvey(event, currentSurveyPhase)">
                     
                     <!-- LIKERT 5-POINT SCALE LEGEND -->
                     <div class="survey-part-card">
                         <div style="text-align:center;margin-bottom:16px;">
-                            <span style="font-size:0.82rem;font-weight:800;letter-spacing:1px;color:#c4b5fd;text-transform:uppercase;">QUY ƯỚC ĐÁNH GIÁ THANG ĐIỂM (ĐỢT 1)</span>
+                            <span id="survey-scale-title" style="font-size:0.82rem;font-weight:800;letter-spacing:1px;color:#6ee7b7;text-transform:uppercase;">QUY ƯỚC ĐÁNH GIÁ THANG ĐIỂM (ĐỢT 2)</span>
                             <h3 style="font-family:'Orbitron',sans-serif;font-size:1.2rem;color:#fff;margin:4px 0 0 0;">Thang Đo Likert 5 Mức Độ</h3>
                         </div>
                         <div class="likert-legend-grid">
@@ -761,8 +774,8 @@
 
                     <!-- BOTTOM SUBMIT AREA -->
                     <div style="text-align:center;margin-top:35px;padding-bottom:20px;">
-                        <button type="submit" class="btn-primary" style="padding:16px 48px;font-size:1.15rem;border-radius:40px;background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 30px rgba(16,185,129,0.5);">
-                            <i class="fas fa-paper-plane"></i> NỘP PHIẾU KHẢO SÁT (ĐỢT 1)
+                        <button type="submit" id="survey-submit-btn" class="btn-primary" style="padding:16px 48px;font-size:1.15rem;border-radius:40px;background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 10px 30px rgba(16,185,129,0.5);">
+                            <i class="fas fa-paper-plane"></i> NỘP PHIẾU KHẢO SÁT (ĐỢT 2)
                         </button>
                     </div>
                 </form>
@@ -773,7 +786,7 @@
                         <div class="floating-pct-circle" id="floating-pct">0%</div>
                         <div class="floating-progress-bar-wrap">
                             <div class="floating-meta-text">
-                                <span>Tiến độ Đợt 1: <strong id="floating-count" style="color:#c4b5fd;">0 / 32 câu</strong></span>
+                                <span><span id="floating-phase-label">Tiến độ Đợt 2:</span> <strong id="floating-count" style="color:#c4b5fd;">0 / 32 câu</strong></span>
                                 <span id="floating-status-msg" style="color:#6ee7b7;cursor:pointer;" onclick="scrollToNextUnanswered()">Nhấn để làm câu tiếp theo →</span>
                             </div>
                             <div class="floating-track">
@@ -789,78 +802,6 @@
             </div>
         </div>
 
-        <!-- ======================================================= -->
-        <!-- CHẾ ĐỘ THÊM MỚI: KHẢO SÁT ĐỢT 2 (MỞ VÀO NGÀY 15/11) -->
-        <!-- ======================================================= -->
-        <div class="dash-section" id="survey2-mode-section">
-            
-            <div class="phase2-container reveal">
-                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,0.2);border:1.5px solid rgba(245,158,11,0.5);padding:6px 18px;border-radius:30px;color:#fde68a;font-weight:800;font-size:0.85rem;margin-bottom:16px;">
-                    <i class="fas fa-hourglass-half fa-spin"></i> SẮP DIỄN RA — NGÀY 15/11
-                </div>
-                <h2 style="font-family:'Orbitron',sans-serif;font-size:2rem;color:#fff;margin:0 0 10px 0;">
-                    KHẢO SÁT ĐỢT 2: <span style="background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ĐÁNH GIÁ SAU THỰC NGHIỆM</span>
-                </h2>
-                <p style="color:#cbd5e1;max-width:780px;margin:0 auto 20px auto;font-size:1rem;line-height:1.6;">
-                    Khảo sát Đợt 2 sẽ chính thức mở vào ngày <strong>15/11</strong>. Đợt 2 sử dụng <strong>bộ 32 câu hỏi đối chứng tương tự Đợt 1 (gồm 4 câu thông tin chung, 28 nhận định Likert và câu hỏi mở)</strong> nhằm đo lường chính xác mức độ nâng cao nhận thức và kỹ năng an toàn mạng của học sinh THCS sau khi được học các chuyên đề và trải nghiệm phòng giả lập an ninh mạng.
-                </p>
-
-                <!-- LIVE COUNTDOWN TIMER TO 15/11 -->
-                <div class="countdown-grid" id="countdown-wrap">
-                    <div class="countdown-box"><span class="countdown-num" id="cd-days">--</span><span class="countdown-lbl">Ngày</span></div>
-                    <div class="countdown-box"><span class="countdown-num" id="cd-hours">--</span><span class="countdown-lbl">Giờ</span></div>
-                    <div class="countdown-box"><span class="countdown-num" id="cd-mins">--</span><span class="countdown-lbl">Phút</span></div>
-                    <div class="countdown-box"><span class="countdown-num" id="cd-secs">--</span><span class="countdown-lbl">Giây</span></div>
-                </div>
-
-                <!-- RESEARCH HIGHLIGHTS -->
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;text-align:left;max-width:900px;margin:0 auto 25px auto;">
-                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:16px;">
-                        <div style="font-size:1.5rem;margin-bottom:6px;">🎯</div>
-                        <h4 style="color:#fde68a;font-size:0.95rem;margin-bottom:6px;">Mục Tiêu Nghiên Cứu</h4>
-                        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Thu thập dữ liệu thực nghiệm sau can thiệp để so sánh đối chứng trước / sau (Pre-test vs Post-test) theo chuẩn phương pháp luận khoa học.</p>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:16px;">
-                        <div style="font-size:1.5rem;margin-bottom:6px;">📋</div>
-                        <h4 style="color:#fde68a;font-size:0.95rem;margin-bottom:6px;">Bộ Câu Hỏi Chuẩn Hoá</h4>
-                        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Bộ 28 nhận định đo lường Likert (1 - 5) kết hợp AI và An toàn số đảm bảo tính nhất quán của dữ liệu thống kê kiểm định SPSS/Excel.</p>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(245,158,11,0.3);border-radius:14px;padding:16px;">
-                        <div style="font-size:1.5rem;margin-bottom:6px;">🚀</div>
-                        <h4 style="color:#fde68a;font-size:0.95rem;margin-bottom:6px;">Đánh Giá Hiệu Quả</h4>
-                        <p style="font-size:0.85rem;color:var(--muted);line-height:1.5;">Đo lường mức độ tiến bộ vượt bậc về nhận thức phòng tránh lừa đảo mạng, bảo mật mật khẩu, bạo lực mạng và ứng dụng AI an toàn.</p>
-                    </div>
-                </div>
-
-                <!-- PREVIEW TOGGLE BUTTON -->
-                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-                    <button class="btn-primary" onclick="togglePhase2Preview()" style="border-radius:30px;padding:12px 28px;background:linear-gradient(135deg,#f59e0b,#d97706);font-size:0.95rem;">
-                        <i class="fas fa-eye"></i> <span id="preview-btn-text">Xem Trước 32 Câu Hỏi Khảo Sát Đợt 2</span>
-                    </button>
-                    <button class="btn-outline" onclick="notifyPhase2Registration()" style="border-radius:30px;padding:12px 24px;border-color:rgba(245,158,11,0.5);color:#fde68a;font-size:0.95rem;">
-                        <i class="fas fa-bell"></i> Đăng Ký Nhắc Nhở Khi Mở (15/11)
-                    </button>
-                </div>
-            </div>
-
-            <!-- PREVIEW CONTAINER (HIDDEN BY DEFAULT) -->
-            <div id="phase2-preview-container" style="display:none;background:rgba(18,24,46,0.9);border:1.5px solid rgba(245,158,11,0.35);border-radius:20px;padding:26px;margin-bottom:30px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:14px;">
-                    <div>
-                        <h3 style="font-family:'Orbitron',sans-serif;font-size:1.2rem;color:#fde68a;margin:0 0 4px 0;">
-                            <i class="fas fa-file-invoice"></i> ĐỀ CƯƠNG 32 CÂU HỎI KHẢO SÁT ĐỢT 2 (MỞ 15/11)
-                        </h3>
-                        <div style="font-size:0.85rem;color:var(--muted);">Bộ câu hỏi tương đương Đợt 1 dùng để kiểm chứng hiệu quả thực nghiệm giáo dục số</div>
-                    </div>
-                    <button class="btn-outline" onclick="togglePhase2Preview()" style="padding:6px 14px;border-radius:15px;font-size:0.8rem;">
-                        <i class="fas fa-times"></i> Đóng xem trước
-                    </button>
-                </div>
-                <div id="phase2-questions-preview-list"></div>
-            </div>
-
-        </div>
-
         <!-- ============================================================== -->
         <!-- CHẾ ĐỘ 3: BÁO CÁO THỰC TRẠNG (GIỮ NGUYÊN GIAO DIỆN CŨ 100%)    -->
         <!-- ============================================================== -->
@@ -870,6 +811,13 @@
                 <div class="section-tag tag-purple">📊 DỮ LIỆU ĐIỀU TRA XÃ HỘI HỌC</div>
                 <h2 class="section-title">Thống Kê Thực Trạng <span class="grad-text">Học Sinh THCS</span></h2>
                 <p class="section-desc" style="max-width:700px;margin:0 auto;">Điểm trung bình Likert (thang 1.0 - 5.0) và tỷ lệ phần trăm được tự động tính toán lại thời gian thực sau mỗi lần học sinh nộp bài vào SQLite Database.</p>
+            </div>
+
+            <!-- PHASE FILTER FOR LIVE DASHBOARD -->
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+                <button class="mode-tab active" id="dash-filter-all" onclick="setDashboardPhaseFilter('all')" style="padding:8px 18px;font-size:0.84rem;">Tất cả các đợt</button>
+                <button class="mode-tab" id="dash-filter-1" onclick="setDashboardPhaseFilter('1')" style="padding:8px 18px;font-size:0.84rem;">Đợt 1 (Trước TN)</button>
+                <button class="mode-tab" id="dash-filter-2" onclick="setDashboardPhaseFilter('2')" style="padding:8px 18px;font-size:0.84rem;">Đợt 2 (Sau TN)</button>
             </div>
 
             <!-- LIVE STATS BANNER -->
@@ -889,8 +837,8 @@
                     Cơ sở dữ liệu chỉ tiếp nhận và tính toán từ thông tin thực tế của học sinh. 
                     Tất cả các tỷ lệ và điểm trung bình bên dưới sẽ <strong>tự động tính trung bình lại ngay sau khi mỗi học sinh nộp bài</strong>!
                 </p>
-                <button class="btn-primary" onclick="switchMode('survey1')" style="padding:10px 24px;border-radius:25px;font-size:0.9rem;">
-                    <i class="fas fa-edit"></i> Làm Phiếu Khảo Sát Đầu Tiên
+                <button class="btn-primary" onclick="switchMode('survey2')" style="padding:10px 24px;border-radius:25px;font-size:0.9rem;">
+                    <i class="fas fa-edit"></i> Làm Phiếu Khảo Sát Đợt 2 Ngay
                 </button>
             </div>
 
@@ -1011,6 +959,11 @@
                     <select id="db-class-filter" onchange="filterDatabaseByClass()" style="background:#131b2e;color:#fff;border:1px solid rgba(139,92,246,0.4);border-radius:12px;padding:9px 14px;font-size:0.88rem;font-family:'Nunito',sans-serif;">
                         <option value="all">Tất cả các lớp</option>
                     </select>
+                    <select id="db-phase-filter" onchange="filterDatabaseByClass()" style="background:#131b2e;color:#fff;border:1px solid rgba(16,185,129,0.45);border-radius:12px;padding:9px 14px;font-size:0.88rem;font-family:'Nunito',sans-serif;">
+                        <option value="all">Tất cả các đợt</option>
+                        <option value="1">Đợt 1</option>
+                        <option value="2">Đợt 2</option>
+                    </select>
                 </div>
                 <div>
                     <span style="font-size:0.85rem;color:var(--muted);">Tổng số bản ghi: <strong id="db-total-count" style="color:#6ee7b7;">0</strong></span>
@@ -1089,8 +1042,8 @@
         <div>
             <h4>Khảo sát &amp; Thực hành</h4>
             <ul class="footer-links">
-                <li><a href="khao-sat.html">📋 Khảo sát Đợt 1</a></li>
-                <li><a href="khao-sat.html" onclick="switchMode('survey2');return false;">⏳ Khảo sát Đợt 2 (15/11)</a></li>
+                <li><a href="khao-sat.html" onclick="switchMode('survey1');return false;">📋 Khảo sát Đợt 1</a></li>
+                <li><a href="khao-sat.html" onclick="switchMode('survey2');return false;">🟢 Khảo sát Đợt 2 (Đang mở)</a></li>
                 <li><a href="simulation.html">🎮 Giả lập an ninh</a></li>
                 <li><a href="games.html">🎯 Trò chơi giáo dục</a></li>
             </ul>
@@ -1193,14 +1146,108 @@ const LIKERT_LABELS = {
     5: "Hoàn toàn đồng ý"
 };
 
-// Global Survey Answers State
-const userSurveyAnswers = {
-    phase: 1,
-    gender: null,
-    grade: null,
-    timeOnline: null,
-    purpose: null
+// Global Survey Answers State (Separated by Phase 1 & Phase 2; Phase 2 active by default)
+let currentSurveyPhase = 2;
+let activeMode = 'survey2';
+const phaseAnswersStore = {
+    1: { phase: 1, gender: null, grade: null, timeOnline: null, purpose: null, open1: '', open2: '' },
+    2: { phase: 2, gender: null, grade: null, timeOnline: null, purpose: null, open1: '', open2: '' }
 };
+let userSurveyAnswers = phaseAnswersStore[currentSurveyPhase];
+
+function updateSurveyPhaseUI(phase) {
+    const isPhase2 = phase === 2;
+    const p2Banner = document.getElementById('phase2-open-banner');
+    if (p2Banner) p2Banner.style.display = isPhase2 ? 'block' : 'none';
+
+    const gateTitle = document.getElementById('gatekeeper-phase-title');
+    if (gateTitle) gateTitle.textContent = isPhase2 ? 'ĐỢT 2' : 'ĐỢT 1';
+
+    const phaseLabel = document.getElementById('survey-phase-label');
+    if (phaseLabel) phaseLabel.textContent = `Học sinh làm khảo sát: ĐỢT ${phase}`;
+
+    const phaseBadge = document.getElementById('survey-phase-badge');
+    if (phaseBadge) {
+        if (isPhase2) {
+            phaseBadge.innerHTML = '<i class="fas fa-rocket"></i> Đợt 2: Sau Thực Nghiệm (Đang mở)';
+            phaseBadge.style.background = 'rgba(16,185,129,0.2)';
+            phaseBadge.style.borderColor = 'rgba(16,185,129,0.5)';
+            phaseBadge.style.color = '#6ee7b7';
+        } else {
+            phaseBadge.innerHTML = '<i class="fas fa-shield-halved"></i> Đợt 1: Trước Thực Nghiệm';
+            phaseBadge.style.background = '';
+            phaseBadge.style.borderColor = '';
+            phaseBadge.style.color = '';
+        }
+    }
+
+    const scaleTitle = document.getElementById('survey-scale-title');
+    if (scaleTitle) {
+        scaleTitle.textContent = `QUY ƯỚC ĐÁNH GIÁ THANG ĐIỂM (ĐỢT ${phase})`;
+        scaleTitle.style.color = isPhase2 ? '#6ee7b7' : '#c4b5fd';
+    }
+
+    const submitBtn = document.getElementById('survey-submit-btn');
+    if (submitBtn) {
+        submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> NỘP PHIẾU KHẢO SÁT (ĐỢT ${phase})`;
+    }
+
+    const floatPhaseLbl = document.getElementById('floating-phase-label');
+    if (floatPhaseLbl) {
+        floatPhaseLbl.textContent = `Tiến độ Đợt ${phase}:`;
+    }
+}
+
+function syncFormUIFromState() {
+    // Sync demographic radios
+    const radioFields = [
+        { field: 'gender', name: 'gender' },
+        { field: 'grade', name: 'grade' },
+        { field: 'timeOnline', name: 'timeOnline' },
+        { field: 'purpose', name: 'purpose' }
+    ];
+    radioFields.forEach(({ field, name }) => {
+        const val = userSurveyAnswers[field];
+        document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+            const label = input.closest('.survey-pill-radio');
+            const isMatch = val !== null && val !== undefined && input.value === String(val);
+            input.checked = isMatch;
+            if (label) label.classList.toggle('selected', isMatch);
+        });
+    });
+
+    // Sync Likert rows & buttons
+    LIKERT_QUESTIONS.forEach(item => {
+        const val = userSurveyAnswers[item.id];
+        for (let s = 1; s <= 5; s++) {
+            const btn = document.getElementById(`btn-${item.id}-${s}`);
+            if (btn) btn.classList.toggle('selected', val === s);
+        }
+        const row = document.getElementById('likert-row-' + item.id);
+        if (row) row.classList.toggle('answered', val !== undefined && val !== null);
+        const icon = document.getElementById('q-status-' + item.id);
+        if (icon) icon.className = (val !== undefined && val !== null) ? 'fas fa-check-circle q-status-icon' : 'far fa-circle q-status-icon';
+    });
+
+    // Sync open textareas
+    const open1El = document.getElementById('survey-open-1');
+    const open2El = document.getElementById('survey-open-2');
+    if (open1El) open1El.value = userSurveyAnswers.open1 || '';
+    if (open2El) open2El.value = userSurveyAnswers.open2 || '';
+
+    // Auto-fill grade from logged-in student if empty
+    const student = getLoggedInStudent();
+    if (student && !userSurveyAnswers.grade) {
+        const match = student.className.match(/^([6-9])/);
+        if (match) {
+            const gr = match[1];
+            const pill = document.getElementById('lbl-grade-' + gr);
+            if (pill) selectGeneralRadio('grade', gr, pill);
+        }
+    }
+
+    updateProgress();
+}
 
 // Render Likert Tables
 function renderLikertTables() {
@@ -1317,6 +1364,9 @@ function updateProgress() {
             if (gCount === g.questions.length) {
                 badge.style.background = 'rgba(16,185,129,0.2)';
                 badge.style.color = '#6ee7b7';
+            } else {
+                badge.style.background = '';
+                badge.style.color = '';
             }
         }
     });
@@ -1356,11 +1406,12 @@ function updateStudentGateUI() {
     const nameEl = document.getElementById('survey-student-name');
     const classEl = document.getElementById('survey-student-class');
     const floatBar = document.getElementById('survey-floating-bar');
+    const isSurveyTab = activeMode === 'survey1' || activeMode === 'survey2';
 
     if (student) {
         if (gate) gate.style.display = 'none';
         if (wrap) wrap.style.display = 'block';
-        if (floatBar) floatBar.style.display = 'flex';
+        if (floatBar) floatBar.style.display = isSurveyTab ? 'flex' : 'none';
         if (nameEl) nameEl.textContent = student.name;
         if (classEl) classEl.textContent = 'LỚP ' + student.className;
         
@@ -1379,28 +1430,46 @@ function updateStudentGateUI() {
 
 // Mode switcher
 function switchMode(mode) {
-    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    // Preserve open answers before switching survey phase
+    const open1El = document.getElementById('survey-open-1');
+    const open2El = document.getElementById('survey-open-2');
+    if (open1El) phaseAnswersStore[currentSurveyPhase].open1 = open1El.value || '';
+    if (open2El) phaseAnswersStore[currentSurveyPhase].open2 = open2El.value || '';
+
+    activeMode = mode;
+    document.querySelectorAll('.mode-tabs .mode-tab').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
     
     const btn = document.getElementById('tab-btn-' + mode);
-    const sec = document.getElementById(mode + '-mode-section');
     if (btn) btn.classList.add('active');
-    if (sec) sec.classList.add('active');
 
-    const floatBar = document.getElementById('survey-floating-bar');
-    if (floatBar) {
-        floatBar.style.display = (mode === 'survey1') ? 'flex' : 'none';
-    }
+    if (mode === 'survey1' || mode === 'survey2') {
+        const surveySec = document.getElementById('survey1-mode-section');
+        if (surveySec) surveySec.classList.add('active');
+        currentSurveyPhase = (mode === 'survey2') ? 2 : 1;
+        userSurveyAnswers = phaseAnswersStore[currentSurveyPhase];
+        updateSurveyPhaseUI(currentSurveyPhase);
+        syncFormUIFromState();
+        updateStudentGateUI();
+    } else {
+        const sec = document.getElementById(mode + '-mode-section');
+        if (sec) sec.classList.add('active');
+        const floatBar = document.getElementById('survey-floating-bar');
+        if (floatBar) floatBar.style.display = 'none';
 
-    if (mode === 'dashboard') {
-        SurveyDB.getAll().then(list => recalculateLiveDashboard(list));
-    } else if (mode === 'database') {
-        loadDatabaseData();
+        if (mode === 'dashboard') {
+            SurveyDB.getAll().then(list => {
+                allDashboardSubmissions = list || [];
+                recalculateLiveDashboard(allDashboardSubmissions);
+            });
+        } else if (mode === 'database') {
+            loadDatabaseData();
+        }
     }
 }
 
 // Submit Survey
-async function submitLikertSurvey(e, phase = 1) {
+async function submitLikertSurvey(e, phase = currentSurveyPhase) {
     if (e) e.preventDefault();
     const student = getLoggedInStudent();
     if (!student) {
@@ -1421,7 +1490,7 @@ async function submitLikertSurvey(e, phase = 1) {
     });
 
     if (likertAnswered < LIKERT_QUESTIONS.length) {
-        const proceed = confirm(`Em mới đánh giá ${likertAnswered}/${LIKERT_QUESTIONS.length} nhận định.\nEm có muốn nộp phiếu khảo sát ngay bây giờ không?`);
+        const proceed = confirm(`Em mới đánh giá ${likertAnswered}/${LIKERT_QUESTIONS.length} nhận định.\nEm có muốn nộp phiếu khảo sát Đợt ${phase} ngay bây giờ không?`);
         if (!proceed) {
             scrollToNextUnanswered();
             return;
@@ -1435,22 +1504,24 @@ async function submitLikertSurvey(e, phase = 1) {
     userSurveyAnswers.open1 = open1;
     userSurveyAnswers.open2 = open2;
 
+    const answersPayload = { ...userSurveyAnswers, phase, open1, open2 };
+
     let sumScore = 0, countScore = 0;
     LIKERT_QUESTIONS.forEach(item => {
-        const sc = userSurveyAnswers[item.id];
+        const sc = answersPayload[item.id];
         if (sc) { sumScore += Number(sc); countScore++; }
     });
     const avgScore = countScore > 0 ? (sumScore / countScore).toFixed(2) : "0.0";
 
     const sheetAnswers = {};
     sheetAnswers['Dot'] = `Đợt ${phase}`;
-    sheetAnswers[1] = `Giới tính: ${userSurveyAnswers.gender}`;
-    sheetAnswers[2] = `Khối lớp: ${userSurveyAnswers.grade}`;
-    sheetAnswers[3] = `Thời gian online: ${userSurveyAnswers.timeOnline}`;
-    sheetAnswers[4] = `Mục đích: ${userSurveyAnswers.purpose}`;
+    sheetAnswers[1] = `Giới tính: ${answersPayload.gender}`;
+    sheetAnswers[2] = `Khối lớp: ${answersPayload.grade}`;
+    sheetAnswers[3] = `Thời gian online: ${answersPayload.timeOnline}`;
+    sheetAnswers[4] = `Mục đích: ${answersPayload.purpose}`;
 
     LIKERT_QUESTIONS.forEach(item => {
-        const val = userSurveyAnswers[item.id];
+        const val = answersPayload[item.id];
         sheetAnswers[item.id] = val ? `${val} - ${LIKERT_LABELS[val]}` : "";
     });
 
@@ -1463,19 +1534,21 @@ async function submitLikertSurvey(e, phase = 1) {
         const result = await SurveyDB.submit({
             studentName: student.name,
             studentClass: student.className,
-            answers: userSurveyAnswers,
+            answers: answersPayload,
             sheetAnswers: sheetAnswers,
             totalAnswered: likertAnswered + 4,
             riskScore: Math.round(Number(avgScore) * 8)
         });
 
+        const phaseColor = phase === 2 ? '#34d399' : '#fbbf24';
+        const phaseDesc = phase === 2 ? 'Sau Thực Nghiệm' : 'Trước Thực Nghiệm';
         const summaryEl = document.getElementById('submission-success-summary');
         if (summaryEl) {
             summaryEl.innerHTML = `
-                <div><strong>Đợt khảo sát:</strong> <span style="color:#fbbf24;font-weight:bold;">ĐỢT ${phase} (Thực nghiệm THCS)</span></div>
+                <div><strong>Đợt khảo sát:</strong> <span style="color:${phaseColor};font-weight:bold;">ĐỢT ${phase} (${phaseDesc})</span></div>
                 <div><strong>Mã phiếu khảo sát:</strong> <span style="color:#67e8f9;font-family:'Share Tech Mono';">#${result.submission ? result.submission.id : 'DB-' + Date.now().toString().slice(-4)}</span></div>
-                <div><strong>Học sinh:</strong> <span style="color:#fff;font-weight:bold;">${student.name}</span></div>
-                <div><strong>Lớp:</strong> <span class="class-pill" style="margin-left:0;">${student.className}</span></div>
+                <div><strong>Học sinh:</strong> <span style="color:#fff;font-weight:bold;">${escapeHtml(student.name)}</span></div>
+                <div><strong>Lớp:</strong> <span class="class-pill" style="margin-left:0;">${escapeHtml(student.className)}</span></div>
                 <div><strong>Số câu đã trả lời:</strong> <span style="color:#a78bfa;font-weight:800;">${likertAnswered + 4} / ${LIKERT_QUESTIONS.length + 4} câu</span></div>
                 <div><strong>Điểm TB Đánh giá (Thang 1-5):</strong> <span style="color:#6ee7b7;font-weight:900;font-size:1.05rem;">${avgScore} / 5.0</span></div>
                 <div style="margin-top:8px;font-size:0.82rem;color:var(--muted);border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;">
@@ -1490,7 +1563,8 @@ async function submitLikertSurvey(e, phase = 1) {
         showToast('green', 'Nộp bài thành công! 🎓', `Phiếu khảo sát Đợt ${phase} đã được lưu trữ an toàn.`);
 
         const freshList = await SurveyDB.getAll();
-        recalculateLiveDashboard(freshList);
+        allDashboardSubmissions = freshList || [];
+        recalculateLiveDashboard(allDashboardSubmissions);
     } catch(err) {
         console.error('Submit error:', err);
         showToast('red', 'Lỗi lưu dữ liệu', err.message);
@@ -1498,8 +1572,20 @@ async function submitLikertSurvey(e, phase = 1) {
 }
 
 // ========================================================
-// LIVE DASHBOARD RECALCULATION (GIỮ NGUYÊN GIAO DIỆN CŨ 100%)
+// LIVE DASHBOARD RECALCULATION (HỖ TRỢ LỌC ĐỢT 1 / ĐỢT 2)
 // ========================================================
+let dashboardPhaseFilter = 'all';
+let allDashboardSubmissions = [];
+
+function setDashboardPhaseFilter(phaseFilter) {
+    dashboardPhaseFilter = phaseFilter;
+    ['all', '1', '2'].forEach(f => {
+        const b = document.getElementById('dash-filter-' + f);
+        if (b) b.classList.toggle('active', f === phaseFilter);
+    });
+    recalculateLiveDashboard(allDashboardSubmissions);
+}
+
 function getLikertVal(ans, qid) {
     if (!ans) return null;
     let v = ans[qid] !== undefined ? ans[qid] : ans[String(qid)];
@@ -1514,7 +1600,12 @@ function getLikertVal(ans, qid) {
 }
 
 function recalculateLiveDashboard(submissions) {
-    const list = submissions || [];
+    allDashboardSubmissions = submissions || [];
+    const list = allDashboardSubmissions.filter(s => {
+        if (dashboardPhaseFilter === 'all') return true;
+        const p = String((s.answers && s.answers.phase) ? s.answers.phase : '1');
+        return p === dashboardPhaseFilter;
+    });
     const N = list.length;
 
     const countBanner = document.getElementById('dash-live-student-count');
@@ -1617,88 +1708,9 @@ function setDynamicBar(idSuffix, data) {
     if (fillEl) fillEl.style.width = Math.min(100, Math.max(0, parseFloat(data.pct) || 0)) + '%';
 }
 
-// ========================================================
-// KHẢO SÁT ĐỢT 2 (COUNTDOWN & PREVIEW FEATURES)
-// ========================================================
-const PHASE_2_TARGET_DATE = new Date('2026-11-15T00:00:00+07:00').getTime();
-
-function updateCountdown() {
-    const now = Date.now();
-    const diff = Math.max(0, PHASE_2_TARGET_DATE - now);
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const secs = Math.floor((diff % (1000 * 60)) / 1000);
-
-    const dEl = document.getElementById('cd-days');
-    const hEl = document.getElementById('cd-hours');
-    const mEl = document.getElementById('cd-mins');
-    const sEl = document.getElementById('cd-secs');
-
-    if (dEl) dEl.textContent = days < 10 ? '0' + days : days;
-    if (hEl) hEl.textContent = hours < 10 ? '0' + hours : hours;
-    if (mEl) mEl.textContent = mins < 10 ? '0' + mins : mins;
-    if (sEl) sEl.textContent = secs < 10 ? '0' + secs : secs;
-}
-
-let previewOpen = false;
-function togglePhase2Preview() {
-    const container = document.getElementById('phase2-preview-container');
-    const textEl = document.getElementById('preview-btn-text');
-    if (!container) return;
-
-    previewOpen = !previewOpen;
-    container.style.display = previewOpen ? 'block' : 'none';
-    if (textEl) {
-        textEl.textContent = previewOpen ? 'Đóng Xem Trước 32 Câu Hỏi' : 'Xem Trước 32 Câu Hỏi Khảo Sát Đợt 2';
-    }
-
-    if (previewOpen) {
-        renderPhase2PreviewQuestions();
-        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-
-function renderPhase2PreviewQuestions() {
-    const listEl = document.getElementById('phase2-questions-preview-list');
-    if (!listEl) return;
-
-    let html = `
-        <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:14px;margin-bottom:18px;font-size:0.88rem;color:#fde68a;">
-            <i class="fas fa-circle-info"></i> <strong>Lưu ý đối chứng:</strong> Đợt 2 sẽ bao gồm đầy đủ 4 câu Thông tin chung, 28 nhận định thang đo Likert (1 - 5) và các câu hỏi mở đánh giá chuyển biến hành vi sau khi học sinh được trang bị kiến thức số & AI.
-        </div>
-    `;
-
-    LIKERT_GROUPS.forEach(g => {
-        html += `
-            <div style="margin-bottom:18px;">
-                <h4 style="color:#c4b5fd;font-size:0.95rem;margin-bottom:8px;font-family:'Orbitron',sans-serif;">${g.title}</h4>
-                <div style="display:grid;gap:6px;">
-        `;
-        g.questions.forEach(q => {
-            html += `
-                <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:0.88rem;color:#e2e8f0;">
-                    <span style="font-family:'Share Tech Mono';color:#fbbf24;font-weight:bold;">#${q.id}</span>
-                    <span>${q.q}</span>
-                    <span style="margin-left:auto;font-size:0.75rem;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:#94a3b8;white-space:nowrap;">Thang 1 - 5</span>
-                </div>
-            `;
-        });
-        html += '</div></div>';
-    });
-
-    listEl.innerHTML = html;
-}
-
-function notifyPhase2Registration() {
-    const student = getLoggedInStudent();
-    const name = student ? student.name : 'Em';
-    alert(`Chào ${name}! Hệ thống đã ghi nhận lịch hẹn tham gia Khảo sát Đợt 2 vào ngày 15/11/2026. Chúc em hoàn thành xuất sắc các chuyên đề học tập an toàn mạng!`);
-}
-
 // Load Database Data (SQLite Table)
 let currentSubmissionsList = [];
+let displayedSubmissionsList = [];
 
 async function loadDatabaseData() {
     const tbody = document.getElementById('db-table-body');
@@ -1720,25 +1732,34 @@ async function loadDatabaseData() {
             if (curr && classes.includes(curr)) filterSelect.value = curr;
         }
 
-        renderSubmissionsTable(currentSubmissionsList);
+        filterDatabaseByClass();
     } catch(err) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:25px;color:#fca5a5;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
     }
 }
 
 function filterDatabaseByClass() {
-    const filter = document.getElementById('db-class-filter').value;
-    if (filter === 'all') {
-        renderSubmissionsTable(currentSubmissionsList);
-    } else {
-        const filtered = currentSubmissionsList.filter(s => s.studentClass === filter);
-        renderSubmissionsTable(filtered);
-    }
+    const classFilter = document.getElementById('db-class-filter') ? document.getElementById('db-class-filter').value : 'all';
+    const phaseFilter = document.getElementById('db-phase-filter') ? document.getElementById('db-phase-filter').value : 'all';
+
+    const filtered = currentSubmissionsList.filter(s => {
+        const matchClass = classFilter === 'all' || s.studentClass === classFilter;
+        const p = String((s.answers && s.answers.phase) ? s.answers.phase : '1');
+        const matchPhase = phaseFilter === 'all' || p === phaseFilter;
+        return matchClass && matchPhase;
+    });
+
+    const totalEl = document.getElementById('db-total-count');
+    if (totalEl) totalEl.textContent = filtered.length;
+
+    renderSubmissionsTable(filtered);
 }
 
 function renderSubmissionsTable(list) {
     const tbody = document.getElementById('db-table-body');
     if (!tbody) return;
+
+    displayedSubmissionsList = list || [];
 
     if (!list || list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted);">Chưa có phiếu khảo sát nào trong cơ sở dữ liệu.</td></tr>';
@@ -1749,7 +1770,11 @@ function renderSubmissionsTable(list) {
         const ans = s.answers || {};
         const gender = ans.gender || '—';
         const time = ans.timeOnline || '—';
-        const phase = ans.phase ? `Đợt ${ans.phase}` : 'Đợt 1';
+        const phaseNum = Number(ans.phase) === 2 ? 2 : 1;
+        const phase = `Đợt ${phaseNum}`;
+        const phaseStyle = phaseNum === 2
+            ? 'background:rgba(16,185,129,0.2);color:#6ee7b7;'
+            : 'background:rgba(245,158,11,0.2);color:#fbbf24;';
 
         let sum = 0, count = 0;
         LIKERT_QUESTIONS.forEach(q => {
@@ -1763,7 +1788,7 @@ function renderSubmissionsTable(list) {
                 <td style="padding:12px;text-align:center;font-family:'Share Tech Mono';color:#67e8f9;">#${s.id || (idx + 1)}</td>
                 <td style="padding:12px;font-weight:700;color:#fff;">${escapeHtml(s.studentName)}</td>
                 <td style="padding:12px;text-align:center;"><span class="class-pill" style="margin-left:0;">${escapeHtml(s.studentClass)}</span></td>
-                <td style="padding:12px;text-align:center;"><span style="background:rgba(245,158,11,0.2);color:#fbbf24;padding:2px 8px;border-radius:10px;font-size:0.8rem;font-weight:bold;">${phase}</span></td>
+                <td style="padding:12px;text-align:center;"><span style="${phaseStyle}padding:2px 8px;border-radius:10px;font-size:0.8rem;font-weight:bold;">${phase}</span></td>
                 <td style="padding:12px;text-align:center;color:#cbd5e1;">${gender}</td>
                 <td style="padding:12px;text-align:center;color:#cbd5e1;">${time}</td>
                 <td style="padding:12px;text-align:center;font-weight:900;color:#6ee7b7;font-family:'Share Tech Mono';">${avg}</td>
@@ -1780,7 +1805,7 @@ function renderSubmissionsTable(list) {
 
 // Show Detail Modal
 function showSubmissionDetail(index) {
-    const s = currentSubmissionsList[index];
+    const s = displayedSubmissionsList[index];
     if (!s) return;
     const ans = s.answers || {};
 
@@ -1849,13 +1874,13 @@ function closeSubmissionDetailModal() {
 // Global initialization
 window.addEventListener('DOMContentLoaded', () => {
     renderLikertTables();
+    updateSurveyPhaseUI(currentSurveyPhase);
     updateStudentGateUI();
     updateProgress();
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
 
     SurveyDB.getAll().then(list => {
-        recalculateLiveDashboard(list);
+        allDashboardSubmissions = list || [];
+        recalculateLiveDashboard(allDashboardSubmissions);
     });
 
     // Auto-refresh when viewing Dashboard or Database
