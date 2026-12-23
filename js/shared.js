@@ -1152,32 +1152,41 @@ async function callGeminiDirectFromBrowser(userPrompt, apiKey) {
     return null;
 }
 
+const CYBERBOT_NETLIFY_PROXY_URL = 'https://cyberbot-khkt-ai.netlify.app/api/ai/chat';
+
 async function fetchGeminiAiReply(userPrompt) {
     const apiKey = (localStorage.getItem('gemini_api_key') || '').trim();
+    const isStaticHost = window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:';
 
-    // 1. Try via backend proxy (/api/ai/chat on Node server.js or Vercel Serverless Function)
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 20000);
-        const res = await fetch('/api/ai/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                prompt: userPrompt,
-                apiKey: apiKey,
-                history: cyberBotChatHistory.slice(-8)
-            }),
-            signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        if (res.ok) {
-            const data = await res.json();
-            if (data.success && data.reply && data.source === 'gemini' && !isEnglishResponse(data.reply)) {
-                return { text: data.reply, source: 'gemini', model: data.model };
+    // Endpoints to try in order (on github.io, go straight to Netlify proxy so no 404 in console)
+    const proxyEndpoints = isStaticHost
+        ? [CYBERBOT_NETLIFY_PROXY_URL]
+        : ['/api/ai/chat', CYBERBOT_NETLIFY_PROXY_URL];
+
+    for (const endpoint of proxyEndpoints) {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 22000);
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    prompt: userPrompt,
+                    apiKey: apiKey,
+                    history: cyberBotChatHistory.slice(-8)
+                }),
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            if (res.ok) {
+                const data = await res.json();
+                if (data.success && data.reply && data.source === 'gemini' && !isEnglishResponse(data.reply)) {
+                    return { text: data.reply, source: 'gemini', model: data.model };
+                }
             }
+        } catch (e) {
+            console.warn(`[CyberBot] Proxy ${endpoint} unavailable:`, e);
         }
-    } catch (e) {
-        console.warn('[CyberBot] Server /api/ai/chat unavailable, checking browser Gemini key:', e);
     }
 
     // 2. Direct browser Gemini API call (if user configured Gemini API key via the key button)
