@@ -1089,7 +1089,7 @@ function isEnglishResponse(text) {
 }
 
 async function callGeminiDirectFromBrowser(userPrompt, apiKey) {
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
     const contents = cyberBotChatHistory.slice(-8).map(item => ({
         role: item.role === 'model' ? 'model' : 'user',
         parts: [{ text: item.text }]
@@ -1107,18 +1107,11 @@ async function callGeminiDirectFromBrowser(userPrompt, apiKey) {
         }
     };
 
-    const isVertexExpressKey = apiKey.startsWith('AQ.');
-
     for (const model of models) {
-        const endpoints = isVertexExpressKey
-            ? [
-                `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
-                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
-            ]
-            : [
-                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-                `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
-            ];
+        const endpoints = [
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
+        ];
 
         for (const endpoint of endpoints) {
             try {

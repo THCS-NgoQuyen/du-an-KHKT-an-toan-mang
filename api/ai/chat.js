@@ -16,10 +16,10 @@ function isEnglishResponse(text) {
 }
 
 async function callGeminiApi(userPrompt, apiKey, history = []) {
-    const primaryModel = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-    const modelsToTry = primaryModel === 'gemini-2.0-flash'
-        ? ['gemini-2.0-flash']
-        : [primaryModel, 'gemini-2.0-flash'];
+    const primaryModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+    const modelsToTry = primaryModel === 'gemini-3.5-flash-lite'
+        ? ['gemini-3.5-flash-lite', 'gemini-2.5-flash']
+        : [primaryModel, 'gemini-3.5-flash-lite'];
 
     const contents = [];
     if (Array.isArray(history)) {
@@ -44,18 +44,11 @@ async function callGeminiApi(userPrompt, apiKey, history = []) {
         }
     };
 
-    const isVertexExpressKey = apiKey.startsWith('AQ.');
-
     for (const model of modelsToTry) {
-        const endpoints = isVertexExpressKey
-            ? [
-                `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`,
-                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
-            ]
-            : [
-                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-                `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`
-            ];
+        const endpoints = [
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`
+        ];
 
         for (const endpoint of endpoints) {
             try {
