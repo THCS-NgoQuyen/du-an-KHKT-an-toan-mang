@@ -943,14 +943,8 @@ function formatCyberBotMarkdown(rawText) {
 function updateCyberBotStatusBadge() {
     const statusEl = document.getElementById('cyberbot-status-text');
     if (!statusEl) return;
-    const hasKey = !!localStorage.getItem('gemini_api_key');
-    if (hasKey) {
-        statusEl.innerHTML = '<span class="dot" style="background:#10b981;"></span> Gemini AI 🔑';
-        statusEl.title = 'Đang dùng Google Gemini AI với khóa API cá nhân';
-    } else {
-        statusEl.innerHTML = '<span class="dot" style="background:#00ff88;"></span> Gemini AI • Trực tuyến 24/7';
-        statusEl.title = 'Trợ lý CyberBot AI tích hợp Google Gemini';
-    }
+    statusEl.innerHTML = '<span class="dot" style="background:#00ff88;"></span> Trực tuyến 24/7';
+    statusEl.title = 'Cyber Bot AI Trực tuyến 24/7';
 }
 
 function promptGeminiApiKey() {
@@ -1229,9 +1223,6 @@ function initCyberBotUI() {
                 </div>
             </div>
             <div class="cyberbot-header-actions">
-                <button class="cyberbot-action-btn" onclick="promptGeminiApiKey()" title="Cài đặt Gemini API Key">
-                    <i class="fas fa-key"></i>
-                </button>
                 <button class="cyberbot-action-btn" onclick="toggleCyberSfx(this)" title="Bật/Tắt âm thanh bot">
                     <i class="fas fa-volume-high" id="bot-sfx-icon"></i>
                 </button>
@@ -1333,7 +1324,7 @@ async function sendCyberBotUserMsg() {
     const typingMsg = document.createElement('div');
     typingMsg.className = 'cyberbot-msg bot';
     typingMsg.id = 'bot-typing-indicator';
-    typingMsg.innerHTML = `<div class="cyberbot-msg-bubble" style="display:flex;align-items:center;"><div class="typing-dots"><span></span><span></span><span></span></div> <span id="typing-status-txt" style="font-size:0.78rem;color:#c084fc;margin-left:8px;font-weight:700;"><i class="fas fa-brain"></i> Gemini AI đang suy nghĩ...</span></div>`;
+    typingMsg.innerHTML = `<div class="cyberbot-msg-bubble" style="display:flex;align-items:center;"><div class="typing-dots"><span></span><span></span><span></span></div> <span id="typing-status-txt" style="font-size:0.78rem;color:#c084fc;margin-left:8px;font-weight:700;"><i class="fas fa-brain"></i> Cyber Bot AI đang suy nghĩ...</span></div>`;
     body.appendChild(typingMsg);
     body.scrollTop = body.scrollHeight;
 
@@ -1351,9 +1342,9 @@ async function sendCyberBotUserMsg() {
             cyberBotChatHistory.splice(0, cyberBotChatHistory.length - 16);
         }
 
-        let badgeHtml = `<div class="cyberbot-source-tag"><i class="fas fa-brain"></i> Phản hồi bởi Cyber AI 🤖</div>`;
+        let badgeHtml = `<div class="cyberbot-source-tag"><i class="fas fa-brain"></i> Phản hồi bởi Cyber Bot AI 🤖</div>`;
         if (replyObj && replyObj.source === 'gemini') {
-            badgeHtml = `<div class="cyberbot-source-tag pro"><i class="fas fa-sparkles"></i> Phản hồi bởi Gemini AI ✨</div>`;
+            badgeHtml = `<div class="cyberbot-source-tag pro"><i class="fas fa-sparkles"></i> Phản hồi bởi Cyber Bot AI 🤖</div>`;
         } else if (replyObj && replyObj.source === 'preset') {
             badgeHtml = `<div class="cyberbot-source-tag local"><i class="fas fa-shield-halved"></i> Tri thức chuẩn An Toàn Mạng 🛡️</div>`;
         }
@@ -1374,7 +1365,7 @@ async function sendCyberBotUserMsg() {
 
         const botMsg = document.createElement('div');
         botMsg.className = 'cyberbot-msg bot';
-        botMsg.innerHTML = `<div class="cyberbot-msg-bubble">${formattedReply}<div class="cyberbot-source-tag"><i class="fas fa-brain"></i> Phản hồi bởi Cyber AI 🤖</div></div>`;
+        botMsg.innerHTML = `<div class="cyberbot-msg-bubble">${formattedReply}<div class="cyberbot-source-tag"><i class="fas fa-brain"></i> Phản hồi bởi Cyber Bot AI 🤖</div></div>`;
         body.appendChild(botMsg);
         body.scrollTop = body.scrollHeight;
         playCyberSfx('receive');
