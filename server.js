@@ -1,9 +1,34 @@
-// ===== server.js — Web Server with SQLite Database API =====
+// ===== server.js — Web Server with SQLite Database API & Gemini AI =====
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
 const db = require('./database/db.js');
+
+// Zero-dependency .env loader (loads GEMINI_API_KEY from .env if present)
+(function loadEnvFile() {
+    const envPath = path.join(__dirname, '.env');
+    if (!fs.existsSync(envPath)) return;
+    try {
+        const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('#')) continue;
+            const eqIdx = trimmed.indexOf('=');
+            if (eqIdx === -1) continue;
+            const key = trimmed.slice(0, eqIdx).trim();
+            let val = trimmed.slice(eqIdx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                val = val.slice(1, -1);
+            }
+            if (key && !(key in process.env)) {
+                process.env[key] = val;
+            }
+        }
+    } catch (err) {
+        console.warn('[Env] Could not read .env file:', err.message);
+    }
+})();
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = __dirname;
@@ -170,6 +195,87 @@ function generateCyberBotAiResponse(userPrompt) {
            `3. **Cần hỗ trợ thêm:** Bạn có thể tham khảo thêm các bài học chi tiết tại thanh điều hướng (**Công Dân Số**, **Bạo Lực Mạng**, **Lừa Đảo Mạng**) hoặc gọi Tổng đài **111** miễn phí nếu gặp tình huống khẩn cấp nhé! 🌟`;
 }
 
+const CYBERBOT_SYSTEM_PROMPT =
+    'QUY TẮC BẮT BUỘC: Bạn PHẢI LUÔN LUÔN trả lời HOÀN TOÀN BẰNG TIẾNG VIỆT 100% trong mọi trường hợp, kể cả khi câu hỏi bằng tiếng Anh. ' +
+    'Bạn là CyberBot AI — trợ lý ảo bảo vệ không gian mạng thông minh dành cho học sinh THCS Việt Nam thuộc dự án KHKT An Toàn Mạng. ' +
+    'Phong cách: thân thiện, dễ hiểu, súc tích (khoảng 3-6 câu hoặc gạch đầu dòng rõ ràng), chuẩn kiến thức an toàn thông tin, phòng chống lừa đảo mạng, bạo lực mạng, bảo mật tài khoản và sử dụng AI có trách nhiệm. Có thể dùng emoji phù hợp. ' +
+    'Khi học sinh gặp tình huống nguy hiểm/khẩn cấp (bị bắt nạt, tống tiền, đe dọa), luôn nhắc báo cho bố mẹ, thầy cô hoặc gọi miễn phí Tổng đài Quốc gia 111.';
+
+async function callGeminiApi(userPrompt, apiKey, history = []) {
+    const primaryModel = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const modelsToTry = primaryModel === 'gemini-2.0-flash'
+        ? ['gemini-2.0-flash']
+        : [primaryModel, 'gemini-2.0-flash'];
+
+    const contents = [];
+    if (Array.isArray(history)) {
+        for (const item of history.slice(-8)) {
+            if (!item || typeof item.text !== 'string' || !item.text.trim()) continue;
+            contents.push({
+                role: item.role === 'model' ? 'model' : 'user',
+                parts: [{ text: item.text.trim() }]
+            });
+        }
+    }
+    contents.push({ role: 'user', parts: [{ text: userPrompt }] });
+
+    const payload = {
+        systemInstruction: {
+            parts: [{ text: CYBERBOT_SYSTEM_PROMPT }]
+        },
+        contents,
+        generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1024
+        }
+    };
+
+    const isVertexExpressKey = apiKey.startsWith('AQ.');
+
+    for (const model of modelsToTry) {
+        const endpoints = isVertexExpressKey
+            ? [
+                `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`,
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
+            ]
+            : [
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+                `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`
+            ];
+
+        for (const endpoint of endpoints) {
+            try {
+                const aiRes = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify(payload),
+                    signal: AbortSignal.timeout(20000)
+                });
+
+                if (!aiRes.ok) {
+                    const errText = await aiRes.text().catch(() => '');
+                    console.warn(`[Gemini API] ${endpoint} returned ${aiRes.status}: ${errText.slice(0, 200)}`);
+                    continue;
+                }
+
+                const data = await aiRes.json();
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const candidate = parts.map(p => p.text || '').join('').trim();
+                if (candidate) {
+                    return { text: candidate, model };
+                }
+            } catch (err) {
+                console.warn(`[Gemini API] Model ${model} failed:`, err.message);
+            }
+        }
+    }
+
+    return null;
+}
+
 const server = http.createServer(async (req, res) => {
     // CORS headers
     if (req.method === 'OPTIONS') {
@@ -185,13 +291,15 @@ const server = http.createServer(async (req, res) => {
     const pathname = parsedUrl.pathname;
 
     // API ROUTES
-    // POST /api/ai/chat — Multi-Tier AI Assistant (Pollinations.ai + Cyber AI Reasoning Engine)
+    // POST /api/ai/chat — Google Gemini AI Assistant + CyberBot Offline Fallback
     if (pathname === '/api/ai/chat' && req.method === 'POST') {
         try {
             const body = await parseBody(req);
             const userPrompt = (body.prompt || '').trim();
-            const apiKey = (body.apiKey || '').trim();
-            const systemPrompt = 'QUY TẮC BẮT BUỘC: Bạn PHẢI LUÔN LUÔN trả lời HOÀN TOÀN BẰNG TIẾNG VIỆT 100% trong mọi trường hợp, kể cả khi câu hỏi bằng tiếng Anh. Tuyệt đối không trả lời bằng tiếng Anh. Bạn là CyberBot AI - trợ lý bảo vệ không gian mạng thông minh dành cho học sinh THCS Việt Nam. Giọng điệu thân thiện, súc tích (3-5 câu), chuẩn kiến thức an toàn thông tin, bảo mật tài khoản và có emoji sinh động.';
+            const clientKey = (body.apiKey || '').trim();
+            const serverKey = (process.env.GEMINI_API_KEY || '').trim();
+            const apiKey = clientKey || serverKey;
+            const history = Array.isArray(body.history) ? body.history : [];
 
             if (!userPrompt) {
                 return sendJson(res, 400, { success: false, message: 'Vui lòng cung cấp nội dung câu hỏi.' });
@@ -199,61 +307,19 @@ const server = http.createServer(async (req, res) => {
 
             let aiText = '';
             let aiSource = 'cyber-ai';
+            let aiModel = null;
 
-            // 1. If user provided custom Pollinations Pro API Key
-            if (apiKey) {
-                try {
-                    const aiRes = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + apiKey
-                        },
-                        body: JSON.stringify({
-                            model: 'openai',
-                            messages: [
-                                { role: 'system', content: systemPrompt },
-                                { role: 'user', content: userPrompt }
-                            ],
-                            temperature: 0.7
-                        }),
-                        signal: AbortSignal.timeout(15000)
-                    });
-                    if (aiRes.ok) {
-                        const aiData = await aiRes.json();
-                        const candidate = aiData?.choices?.[0]?.message?.content || '';
-                        if (candidate && !isEnglishResponse(candidate)) {
-                            aiText = candidate;
-                            aiSource = 'pollinations-pro';
-                        }
-                    }
-                } catch (errKey) {
-                    console.warn('[AI Proxy] Custom key request failed:', errKey.message);
+            // 1. Call Google Gemini API if API Key is configured (client key or server .env GEMINI_API_KEY)
+            if (apiKey && apiKey !== 'your_gemini_api_key_here') {
+                const geminiResult = await callGeminiApi(userPrompt, apiKey, history);
+                if (geminiResult && geminiResult.text && !isEnglishResponse(geminiResult.text)) {
+                    aiText = geminiResult.text;
+                    aiSource = 'gemini';
+                    aiModel = geminiResult.model;
                 }
             }
 
-            // 2. Try Public Pollinations AI (with ultra-fast 1.5s timeout & strict Vietnamese system instruction)
-            if (!aiText) {
-                try {
-                    const sysParam = encodeURIComponent('QUY TẮC BẮT BUỘC: BẠN PHẢI TRẢ LỜI 100% BẰNG TIẾNG VIỆT.');
-                    const aiRes = await fetch('https://text.pollinations.ai/' + encodeURIComponent(userPrompt) + '?model=openai-fast&system=' + sysParam, {
-                        signal: AbortSignal.timeout(1500)
-                    });
-                    if (aiRes.ok) {
-                        const rawText = await aiRes.text();
-                        if (rawText && !rawText.startsWith('{"error":') && !rawText.includes('"ENOSPC"') && rawText.trim() !== '{}' && rawText.length > 15) {
-                            if (!isEnglishResponse(rawText)) {
-                                aiText = rawText.trim();
-                                aiSource = 'pollinations';
-                            }
-                        }
-                    }
-                } catch (errPub) {
-                    // Public pollinations timed out or failed
-                }
-            }
-
-            // 3. Robust CyberBot AI Semantic Reasoning Engine (Guaranteed 100% Vietnamese & High-Quality Responses)
+            // 2. Fallback to CyberBot AI Reasoning Engine (Guaranteed 100% Vietnamese)
             if (!aiText || isEnglishResponse(aiText)) {
                 aiText = generateCyberBotAiResponse(userPrompt);
                 aiSource = 'cyber-ai';
@@ -262,11 +328,11 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, {
                 success: true,
                 reply: aiText,
-                source: aiSource
+                source: aiSource,
+                model: aiModel
             });
         } catch (err) {
             console.error('[AI Proxy Error]:', err);
-            // Even on unexpected error, return intelligent fallback rather than 500
             const fallbackReply = generateCyberBotAiResponse('');
             return sendJson(res, 200, {
                 success: true,

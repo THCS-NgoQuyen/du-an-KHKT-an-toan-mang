@@ -923,35 +923,50 @@ function escapeHtml(str) {
 }
 
 // ===================================================================
-// POLLINATIONS.AI INTEGRATION & HYBRID FALLBACK
+// GOOGLE GEMINI AI INTEGRATION & HYBRID FALLBACK
 // ===================================================================
+const CYBERBOT_CLIENT_SYSTEM_PROMPT =
+    'QUY TẮC BẮT BUỘC: Bạn PHẢI LUÔN LUÔN trả lời HOÀN TOÀN BẰNG TIẾNG VIỆT 100% trong mọi trường hợp, kể cả khi câu hỏi bằng tiếng Anh. ' +
+    'Bạn là CyberBot AI — trợ lý ảo bảo vệ không gian mạng thông minh dành cho học sinh THCS Việt Nam thuộc dự án KHKT An Toàn Mạng. ' +
+    'Phong cách: thân thiện, dễ hiểu, súc tích (khoảng 3-6 câu hoặc gạch đầu dòng rõ ràng), chuẩn kiến thức an toàn thông tin, phòng chống lừa đảo mạng, bạo lực mạng, bảo mật tài khoản và sử dụng AI có trách nhiệm. Có thể dùng emoji phù hợp. ' +
+    'Khi học sinh gặp tình huống nguy hiểm/khẩn cấp (bị bắt nạt, tống tiền, đe dọa), luôn nhắc báo cho bố mẹ, thầy cô hoặc gọi miễn phí Tổng đài Quốc gia 111.';
+
+const cyberBotChatHistory = [];
+
+function formatCyberBotMarkdown(rawText) {
+    return escapeHtml(rawText || '')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br>');
+}
+
 function updateCyberBotStatusBadge() {
     const statusEl = document.getElementById('cyberbot-status-text');
     if (!statusEl) return;
-    const hasKey = !!localStorage.getItem('pollinations_api_key');
+    const hasKey = !!localStorage.getItem('gemini_api_key');
     if (hasKey) {
-        statusEl.innerHTML = '<span class="dot" style="background:#10b981;"></span> Cyber AI Pro 🔑';
-        statusEl.title = 'Đang dùng Cyber AI với khóa cá nhân';
+        statusEl.innerHTML = '<span class="dot" style="background:#10b981;"></span> Gemini AI 🔑';
+        statusEl.title = 'Đang dùng Google Gemini AI với khóa API cá nhân';
     } else {
-        statusEl.innerHTML = '<span class="dot" style="background:#00ff88;"></span> Trực tuyến 24/7';
-        statusEl.title = 'AI Trực tuyến 24/7';
+        statusEl.innerHTML = '<span class="dot" style="background:#00ff88;"></span> Gemini AI • Trực tuyến 24/7';
+        statusEl.title = 'Trợ lý CyberBot AI tích hợp Google Gemini';
     }
 }
 
-function promptPollinationsApiKey() {
-    const currentKey = localStorage.getItem('pollinations_api_key') || '';
+function promptGeminiApiKey() {
+    const currentKey = localStorage.getItem('gemini_api_key') || '';
     const newKey = prompt(
-        "Nhập Pollinations API Key của bạn (lấy tại https://enter.pollinations.ai) để tăng tốc độ phản hồi và mở khóa mô hình cao cấp:\n(Bỏ trống để tiếp tục dùng chế độ miễn phí công cộng)",
+        "Nhập Google Gemini API Key của bạn (lấy miễn phí tại https://aistudio.google.com/apikey):\n(Để trống nếu muốn dùng khóa mặc định đã cấu hình trên máy chủ)",
         currentKey
     );
     if (newKey !== null) {
         const trimmed = newKey.trim();
         if (trimmed) {
-            localStorage.setItem('pollinations_api_key', trimmed);
-            showToast('green', 'Đã lưu API Key 🌸', 'Đã kích hoạt khóa cá nhân Pollinations AI thành công!');
+            localStorage.setItem('gemini_api_key', trimmed);
+            showToast('green', 'Đã lưu Gemini API Key ✨', 'CyberBot AI đã sẵn sàng kết nối trực tiếp Google Gemini!');
         } else {
-            localStorage.removeItem('pollinations_api_key');
-            showToast('yellow', 'Chế độ cộng đồng 🌐', 'Đang sử dụng Pollinations AI miễn phí mặc định.');
+            localStorage.removeItem('gemini_api_key');
+            showToast('yellow', 'Chế độ mặc định 🌐', 'CyberBot AI sẽ sử dụng cấu hình Gemini trên máy chủ.');
         }
         updateCyberBotStatusBadge();
     }
@@ -1073,71 +1088,110 @@ function isEnglishResponse(text) {
     return englishWords.test(text);
 }
 
-async function fetchPollinationsAiReply(userPrompt) {
-    const apiKey = (localStorage.getItem('pollinations_api_key') || '').trim();
+async function callGeminiDirectFromBrowser(userPrompt, apiKey) {
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const contents = cyberBotChatHistory.slice(-8).map(item => ({
+        role: item.role === 'model' ? 'model' : 'user',
+        parts: [{ text: item.text }]
+    }));
+    contents.push({ role: 'user', parts: [{ text: userPrompt }] });
 
-    // 1. Try via local server proxy (handles Pollinations Pro, Public, and Cyber AI Engine with Vietnamese enforcement)
+    const payload = {
+        systemInstruction: {
+            parts: [{ text: CYBERBOT_CLIENT_SYSTEM_PROMPT }]
+        },
+        contents,
+        generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1024
+        }
+    };
+
+    const isVertexExpressKey = apiKey.startsWith('AQ.');
+
+    for (const model of models) {
+        const endpoints = isVertexExpressKey
+            ? [
+                `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
+                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+            ]
+            : [
+                `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+                `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
+            ];
+
+        for (const endpoint of endpoints) {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 18000);
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) continue;
+
+                const data = await response.json();
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const content = parts.map(p => p.text || '').join('').trim();
+                if (content && !isEnglishResponse(content)) {
+                    return { text: content, source: 'gemini', model };
+                }
+            } catch (e) {
+                console.warn(`[CyberBot] Direct Gemini (${model}) attempt failed:`, e);
+            }
+        }
+    }
+
+    return null;
+}
+
+async function fetchGeminiAiReply(userPrompt) {
+    const apiKey = (localStorage.getItem('gemini_api_key') || '').trim();
+
+    // 1. Try via backend proxy (/api/ai/chat on Node server.js or Vercel Serverless Function)
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
         const res = await fetch('/api/ai/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: userPrompt, apiKey: apiKey }),
+            body: JSON.stringify({
+                prompt: userPrompt,
+                apiKey: apiKey,
+                history: cyberBotChatHistory.slice(-8)
+            }),
             signal: controller.signal
         });
         clearTimeout(timeoutId);
         if (res.ok) {
             const data = await res.json();
-            if (data.success && data.reply && !isEnglishResponse(data.reply)) {
-                return { text: data.reply, source: data.source || 'cyber-ai' };
+            if (data.success && data.reply && data.source === 'gemini' && !isEnglishResponse(data.reply)) {
+                return { text: data.reply, source: 'gemini', model: data.model };
             }
         }
     } catch (e) {
-        console.warn('[CyberBot] Local AI proxy attempt failed, trying browser fallbacks:', e);
+        console.warn('[CyberBot] Server /api/ai/chat unavailable, checking browser Gemini key:', e);
     }
 
-    // 2. Direct Pollinations API Key (if user configured one in browser)
+    // 2. Direct browser Gemini API call (if user configured Gemini API key via the key button)
     if (apiKey) {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
-            const response = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + apiKey
-                },
-                body: JSON.stringify({
-                    model: 'openai',
-                    messages: [
-                        {
-                            role: 'system',
-                            content: 'QUY TẮC BẮT BUỘC: Bạn PHẢI LUÔN LUÔN trả lời HOÀN TOÀN BẰNG TIẾNG VIỆT 100% trong mọi trường hợp. Tuyệt đối không trả lời bằng tiếng Anh. Bạn là CyberBot AI - trợ lý bảo vệ không gian mạng dành cho học sinh THCS Việt Nam.'
-                        },
-                        { role: 'user', content: userPrompt }
-                    ],
-                    temperature: 0.7
-                }),
-                signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-
-            if (response.ok) {
-                const data = await response.json();
-                const content = data?.choices?.[0]?.message?.content;
-                if (content && typeof content === 'string' && content.trim() && !isEnglishResponse(content)) {
-                    return { text: content.trim(), source: 'pollinations-pro' };
-                }
-            }
-        } catch (e) {
-            console.warn('[CyberBot] Pollinations Pro API attempt failed:', e);
-        }
+        const directRes = await callGeminiDirectFromBrowser(userPrompt, apiKey);
+        if (directRes) return directRes;
     }
 
-    // 3. Fallback to resilient CyberBot AI Reasoning Engine (guaranteed 100% Vietnamese)
-    const reasoningText = generateCyberBotAiResponse(userPrompt);
-    return { text: reasoningText, source: 'cyber-ai' };
+    // 3. Fallback to built-in preset knowledge or CyberBot Reasoning Engine (100% Vietnamese)
+    const presetAnswer = getCyberBotReply(userPrompt);
+    if (presetAnswer) {
+        return { text: presetAnswer, source: 'preset' };
+    }
+    return { text: generateCyberBotAiResponse(userPrompt), source: 'cyber-ai' };
 }
 
 function initCyberBotUI() {
@@ -1173,7 +1227,7 @@ function initCyberBotUI() {
                 </div>
             </div>
             <div class="cyberbot-header-actions">
-                <button class="cyberbot-action-btn" onclick="promptPollinationsApiKey()" title="Cài đặt API Key (Tùy chọn)">
+                <button class="cyberbot-action-btn" onclick="promptGeminiApiKey()" title="Cài đặt Gemini API Key">
                     <i class="fas fa-key"></i>
                 </button>
                 <button class="cyberbot-action-btn" onclick="toggleCyberSfx(this)" title="Bật/Tắt âm thanh bot">
@@ -1209,21 +1263,14 @@ function initCyberBotUI() {
     document.body.appendChild(win);
     updateCyberBotStatusBadge();
 
-    // Attach robust listeners for input and button
+    // Attach Enter key listener for input
     const chatInput = win.querySelector('#cyberbot-input');
-    const sendBtn = win.querySelector('#cyberbot-send-btn');
     if (chatInput) {
         chatInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 sendCyberBotUserMsg();
             }
-        });
-    }
-    if (sendBtn) {
-        sendBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            sendCyberBotUserMsg();
         });
     }
 
@@ -1280,58 +1327,33 @@ async function sendCyberBotUserMsg() {
     body.scrollTop = body.scrollHeight;
     playCyberSfx('beep');
 
-    // 1. NẾU LÀ CÂU HỎI CÓ SẴN (Ví dụ: Nhận biết link lừa đảo, Mật khẩu, Bạo lực mạng,...) -> Dùng câu trả lời có sẵn
-    const presetAnswer = getCyberBotReply(val);
-
-    if (presetAnswer) {
-        const typingMsg = document.createElement('div');
-        typingMsg.className = 'cyberbot-msg bot';
-        typingMsg.id = 'bot-typing-indicator';
-        typingMsg.innerHTML = `<div class="cyberbot-msg-bubble" style="display:flex;align-items:center;"><div class="typing-dots"><span></span><span></span><span></span></div> <span style="font-size:0.78rem;color:#c084fc;margin-left:8px;font-weight:700;"><i class="fas fa-brain"></i> AI đang suy nghĩ...</span></div>`;
-        body.appendChild(typingMsg);
-        body.scrollTop = body.scrollHeight;
-
-        setTimeout(() => {
-            const ind = document.getElementById('bot-typing-indicator');
-            if (ind) ind.remove();
-
-            const formattedReply = presetAnswer
-                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                .replace(/\n/g, '<br>');
-
-            const badgeHtml = `<div class="cyberbot-source-tag local"><i class="fas fa-shield-halved"></i> Tri thức chuẩn An Toàn Mạng 🛡️</div>`;
-
-            const botMsg = document.createElement('div');
-            botMsg.className = 'cyberbot-msg bot';
-            botMsg.innerHTML = `<div class="cyberbot-msg-bubble">${formattedReply}${badgeHtml}</div>`;
-            body.appendChild(botMsg);
-            body.scrollTop = body.scrollHeight;
-            playCyberSfx('receive');
-        }, 450 + Math.random() * 300);
-        return;
-    }
-
-    // 2. NHỮNG CÂU HỎI KHÁC -> DÙNG AI (Pollinations AI) ĐỂ TRẢ LỜI
+    // Gọi Gemini AI (tự động fallback về kho tri thức an toàn mạng nếu chưa cấu hình khóa hoặc mất mạng)
     const typingMsg = document.createElement('div');
     typingMsg.className = 'cyberbot-msg bot';
     typingMsg.id = 'bot-typing-indicator';
-    typingMsg.innerHTML = `<div class="cyberbot-msg-bubble" style="display:flex;align-items:center;"><div class="typing-dots"><span></span><span></span><span></span></div> <span id="typing-status-txt" style="font-size:0.78rem;color:#c084fc;margin-left:8px;font-weight:700;"><i class="fas fa-brain"></i> AI đang suy nghĩ...</span></div>`;
+    typingMsg.innerHTML = `<div class="cyberbot-msg-bubble" style="display:flex;align-items:center;"><div class="typing-dots"><span></span><span></span><span></span></div> <span id="typing-status-txt" style="font-size:0.78rem;color:#c084fc;margin-left:8px;font-weight:700;"><i class="fas fa-brain"></i> Gemini AI đang suy nghĩ...</span></div>`;
     body.appendChild(typingMsg);
     body.scrollTop = body.scrollHeight;
 
     try {
-        const replyObj = await fetchPollinationsAiReply(val);
+        const replyObj = await fetchGeminiAiReply(val);
         const ind = document.getElementById('bot-typing-indicator');
         if (ind) ind.remove();
 
         const textReply = (replyObj && replyObj.text) ? replyObj.text : generateCyberBotAiResponse(val);
-        const formattedReply = textReply
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\n/g, '<br>');
+        const formattedReply = formatCyberBotMarkdown(textReply);
+
+        cyberBotChatHistory.push({ role: 'user', text: val });
+        cyberBotChatHistory.push({ role: 'model', text: textReply });
+        if (cyberBotChatHistory.length > 16) {
+            cyberBotChatHistory.splice(0, cyberBotChatHistory.length - 16);
+        }
 
         let badgeHtml = `<div class="cyberbot-source-tag"><i class="fas fa-brain"></i> Phản hồi bởi Cyber AI 🤖</div>`;
-        if (replyObj && replyObj.source === 'pollinations-pro') {
-            badgeHtml = `<div class="cyberbot-source-tag pro"><i class="fas fa-sparkles"></i> Phản hồi bởi Pollinations Pro 🌸</div>`;
+        if (replyObj && replyObj.source === 'gemini') {
+            badgeHtml = `<div class="cyberbot-source-tag pro"><i class="fas fa-sparkles"></i> Phản hồi bởi Gemini AI ✨</div>`;
+        } else if (replyObj && replyObj.source === 'preset') {
+            badgeHtml = `<div class="cyberbot-source-tag local"><i class="fas fa-shield-halved"></i> Tri thức chuẩn An Toàn Mạng 🛡️</div>`;
         }
 
         const botMsg = document.createElement('div');
@@ -1345,10 +1367,8 @@ async function sendCyberBotUserMsg() {
         const ind = document.getElementById('bot-typing-indicator');
         if (ind) ind.remove();
 
-        const fallbackAns = generateCyberBotAiResponse(val);
-        const formattedReply = fallbackAns
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\n/g, '<br>');
+        const fallbackAns = getCyberBotReply(val) || generateCyberBotAiResponse(val);
+        const formattedReply = formatCyberBotMarkdown(fallbackAns);
 
         const botMsg = document.createElement('div');
         botMsg.className = 'cyberbot-msg bot';
@@ -1359,13 +1379,13 @@ async function sendCyberBotUserMsg() {
     }
 }
 
-
-
 // Bind to window for absolute reliability
 window.escapeHtml = escapeHtml;
 window.updateCyberBotStatusBadge = updateCyberBotStatusBadge;
-window.promptPollinationsApiKey = promptPollinationsApiKey;
-window.fetchPollinationsAiReply = fetchPollinationsAiReply;
+window.promptGeminiApiKey = promptGeminiApiKey;
+window.promptPollinationsApiKey = promptGeminiApiKey;
+window.fetchGeminiAiReply = fetchGeminiAiReply;
+window.fetchPollinationsAiReply = fetchGeminiAiReply;
 window.initCyberBotUI = initCyberBotUI;
 window.toggleCyberBotWindow = toggleCyberBotWindow;
 window.toggleCyberSfx = toggleCyberSfx;
